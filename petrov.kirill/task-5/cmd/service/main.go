@@ -67,13 +67,13 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 				select {
 					case str, err := <- inp[ite2]:
 						if (!err) {
-							break
+							return
 						}
 						if (!strings.Contains(str, "no multiplexer")) {
 							select {
 								case out<-str:
 								case <- ctx.Done():
-									break
+									return
 							}
 						}
 					case <- ctx.Done():
