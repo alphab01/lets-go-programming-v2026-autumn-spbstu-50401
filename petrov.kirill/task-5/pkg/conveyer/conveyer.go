@@ -6,9 +6,19 @@ import (
 	"sync"
 )
 
+var ERR = errors.New("chan not found")
+
 func New(size int) con {
-	var Con con = con{siz: uint(size), chans: make(map[string]chan string), funcs: nil}
-	return Con
+	if size < 0 {
+		size = 0
+	}
+	c := con{
+		siz: uint(size),
+		chans: make(map[string]chan string),
+		funcs: nil,
+	}
+
+	return c
 }
 
 type con struct {
@@ -17,50 +27,50 @@ type con struct {
 	funcs []func(context.Context) error
 }
 
-func (Con *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string) {
-	if Con.chans[inp] == nil {
-		Con.chans[inp] = make(chan string, Con.siz)
+func (c *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string) {
+	if c.chans[inp] == nil {
+		c.chans[inp] = make(chan string, c.siz)
 	}
-	if Con.chans[out] == nil {
-		Con.chans[out] = make(chan string, Con.siz)
+	if c.chans[out] == nil {
+		c.chans[out] = make(chan string, c.siz)
 	}
-	Con.funcs = append(Con.funcs, func(ctx context.Context) error { return fn(ctx, Con.chans[inp], Con.chans[out]) })
+	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, c.chans[inp], c.chans[out]) })
 }
 
-func (Con *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, out []chan string) error, inp string, out []string) {
-	if Con.chans[inp] == nil {
-		Con.chans[inp] = make(chan string, Con.siz)
+func (c *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, out []chan string) error, inp string, out []string) {
+	if c.chans[inp] == nil {
+		c.chans[inp] = make(chan string, c.siz)
 	}
 	var ous []chan string
 	for _, m := range out {
-		if Con.chans[m] == nil {
-			Con.chans[m] = make(chan string, Con.siz)
+		if c.chans[m] == nil {
+			c.chans[m] = make(chan string, c.siz)
 		}
-		ous = append(ous, Con.chans[m])
+		ous = append(ous, c.chans[m])
 	}
-	Con.funcs = append(Con.funcs, func(ctx context.Context) error { return fn(ctx, Con.chans[inp], ous) })
+	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, c.chans[inp], ous) })
 }
 
-func (Con *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string, out chan string) error, inp []string, out string) {
-	if Con.chans[out] == nil {
-		Con.chans[out] = make(chan string, Con.siz)
+func (c *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string, out chan string) error, inp []string, out string) {
+	if c.chans[out] == nil {
+		c.chans[out] = make(chan string, c.siz)
 	}
 	var ins []chan string
 	for _, m := range inp {
-		if Con.chans[m] == nil {
-			Con.chans[m] = make(chan string, Con.siz)
+		if c.chans[m] == nil {
+			c.chans[m] = make(chan string, c.siz)
 		}
-		ins = append(ins, Con.chans[m])
+		ins = append(ins, c.chans[m])
 	}
-	Con.funcs = append(Con.funcs, func(ctx context.Context) error { return fn(ctx, ins, Con.chans[out]) })
+	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, ins, c.chans[out]) })
 }
 
-func (Con *con) Run(ctx context.Context) error {
+func (c *con) Run(ctx context.Context) error {
 	ct2, can := context.WithCancel(ctx)
 	defer can()
 	stf := make(chan error, 1)
 	var wag sync.WaitGroup
-	for _, fn := range Con.funcs {
+	for _, fn := range c.funcs {
 		wag.Add(1)
 		go func(fn func(context.Context) error) {
 			defer wag.Done()
@@ -77,7 +87,7 @@ func (Con *con) Run(ctx context.Context) error {
 	<-ct2.Done()
 	can()
 	wag.Wait()
-	for _, cha := range Con.chans {
+	for _, cha := range c.chans {
 		close(cha)
 	}
 	select {
@@ -88,21 +98,19 @@ func (Con *con) Run(ctx context.Context) error {
 	}
 }
 
-func (Con *con) Send(inp string, dat string) error {
-	ret, err := Con.chans[inp]
+func (c *con) Send(inp string, dat string) error {
+	ret, err := c.chans[inp]
 	if !err {
-		er2 := errors.New("chan not found")
-		return er2
+		return ERR
 	}
 	ret <- dat
 	return nil
 }
 
-func (Con *con) Recv(out string) (string, error) {
-	ret, err := Con.chans[out]
+func (c *con) Recv(out string) (string, error) {
+	ret, err := c.chans[out]
 	if !err {
-		er2 := errors.New("chan not found")
-		return "", er2
+		return "", ERR
 	}
 	str, er2 := <-ret
 	if !er2 {
