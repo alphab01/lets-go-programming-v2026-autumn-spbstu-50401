@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
@@ -12,20 +13,17 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 		if (err != true) {
 			break
 		}
-		if (len(str) > 10) {
-			if (str[:10] != "decorated:" && str[:10] != "no decorat") {
+		if (len(str) >= 10) {
+			if (str[:10] != "decorated:" && strings.Contains(str, "no decorator")) {
 				str = "decorated: " + str
-				out <- str
-			} else if (str[:10] == "decorated:") {
-				out <- str
 			} else {
 				er2 := errors.New("can’t be decorated")
 				return er2
 			}
 		} else {
 			str = "decorated: " + str
-			out <- str
 		}
+		out <- str
 	}
 	return nil
 }
