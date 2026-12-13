@@ -69,7 +69,11 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 					wag.Add(1)
 					go func() {
 						defer wag.Done()
-						out <- str
+						select {
+							case out <- str:
+							case <- ctx.Done():
+								return
+						}
 					} ()
 				}
 			case <- ctx.Done():
