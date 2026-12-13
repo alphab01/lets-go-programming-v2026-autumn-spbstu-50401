@@ -32,6 +32,8 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 	}
 }
 
+func SeparatorFunc(ctx context.Context, inp chan string, out chan []string)
+
 func main() {
 	fmt.Println("GOOOOOOOOOOOOOOOOOOOOOOPHER")
 }
