@@ -55,6 +55,10 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 	}
 }
 
+func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) error {
+	return nil
+}
+
 func main() {
 	fmt.Println("GOOOOOOOOOOOOOOOOOOOOOOPHER")
 }
