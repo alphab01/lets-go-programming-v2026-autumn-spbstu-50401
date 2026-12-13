@@ -2,12 +2,15 @@ package handlers
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"sync"
 )
 
-var ERR = errors.New("can't be decorated")
+type ERR struct{}
+
+func (ERR) Error() string {
+	return "can't be decorated"
+}
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
@@ -19,7 +22,7 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 				return nil
 			}
 			if strings.Contains(str, "no decorator") {
-				return ERR
+				return ERR{}
 			}
 			if (len(str) >= 10 && str[:10] != "decorated:") || len(str) < 10 {
 				str = "decorated: " + str
@@ -58,7 +61,7 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 
 func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) error {
 	var wag sync.WaitGroup
-	var ite int = 0
+	ite := 0
 	for {
 		wag.Add(1)
 		go func(ite2 int) {

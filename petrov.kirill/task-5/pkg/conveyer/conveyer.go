@@ -2,32 +2,38 @@ package conveyer
 
 import (
 	"context"
-	"errors"
 	"sync"
 )
 
-var ERR = errors.New("chan not found")
+type ERR struct{}
+
+func (ERR) Error() string {
+	return "chan not found"
+}
 
 func New(size int) con {
 	if size < 0 {
 		size = 0
 	}
 	c := con{
-		siz:   uint(size),
+		siz:   size,
 		chans: make(map[string]chan string),
-		funcs: nil,
 	}
 
 	return c
 }
 
 type con struct {
-	siz   uint
+	siz   int
 	chans map[string]chan string
 	funcs []func(context.Context) error
 }
 
-func (c *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string) {
+func (c *con) RegisterDecorator(
+	fn func(ctx context.Context, inp chan string, out chan string) error,
+	inp string,
+	out string,
+) {
 	if c.chans[inp] == nil {
 		c.chans[inp] = make(chan string, c.siz)
 	}
@@ -37,7 +43,10 @@ func (c *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, ou
 	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, c.chans[inp], c.chans[out]) })
 }
 
-func (c *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, out []chan string) error, inp string, out []string) {
+func (c *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, out []chan string) error,
+	inp string,
+	out []string,
+) {
 	if c.chans[inp] == nil {
 		c.chans[inp] = make(chan string, c.siz)
 	}
@@ -51,7 +60,10 @@ func (c *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, ou
 	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, c.chans[inp], ous) })
 }
 
-func (c *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string, out chan string) error, inp []string, out string) {
+func (c *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string, out chan string) error,
+	inp []string,
+	out string,
+) {
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
@@ -101,7 +113,7 @@ func (c *con) Run(ctx context.Context) error {
 func (c *con) Send(inp string, dat string) error {
 	ret, err := c.chans[inp]
 	if !err {
-		return ERR
+		return ERR{}
 	}
 	ret <- dat
 	return nil
@@ -110,7 +122,7 @@ func (c *con) Send(inp string, dat string) error {
 func (c *con) Recv(out string) (string, error) {
 	ret, err := c.chans[out]
 	if !err {
-		return "", ERR
+		return "", ERR{}
 	}
 	str, er2 := <-ret
 	if !er2 {
