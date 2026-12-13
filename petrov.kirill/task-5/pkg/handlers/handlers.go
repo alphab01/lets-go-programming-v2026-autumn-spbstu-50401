@@ -17,7 +17,7 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 				return nil
 			}
 			if strings.Contains(str, "no decorator") {
-				er2 := errors.New("can’t be decorated")
+				er2 := errors.New("can't be decorated")
 				return er2
 			}
 			if (len(str) >= 10 && str[:10] != "decorated:") || len(str) < 10 {
