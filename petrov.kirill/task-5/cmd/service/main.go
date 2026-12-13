@@ -19,10 +19,11 @@ type con struct {
 }
 
 func (Con *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string){
-	for i, m := range Con.chans {
-		if (m == nil) {
-			Con.chans[i] = con{siz: Con.siz, chans: make(map[string]chan string)}
-		}
+	if (Con.chans[inp] == nil) {
+		Con.chans[inp] = con{siz: Con.siz, chans: make(map[string]chan string)}
+	}
+	if (Con.chans[out] == nil) {
+		Con.chans[out] = con{siz: Con.siz, chans: make(map[string]chan string)}
 	}
 }
 
