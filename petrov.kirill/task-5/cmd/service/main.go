@@ -60,27 +60,19 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 	var wag sync.WaitGroup
 	var ite int = 0
 	for {
-		select {
-			case str, err := <- inp[ite]:
-				if (!err) {
-					return nil
-				}
-				if (!strings.Contains(str, "no multiplexer")) {
-					wag.Add(1)
-					go func() {
-						defer wag.Done()
-						select {
-							case out <- str:
-							case <- ctx.Done():
-								return
-						}
-					} ()
-				}
-			case <- ctx.Done():
-				return nil
-		}
+		wag.Add(1)
+		go func(){
+			str, err := <- inp[ite]
+			if (!err) {
+				return
+			}
+			if (!strings.Contains(str, "no multiplexer")) {
+				out <- str
+			}
+			wag.Done()
+		}()
+		wag.Wait()
 	}
-	wag.Wait()
 }
 
 func main() {
