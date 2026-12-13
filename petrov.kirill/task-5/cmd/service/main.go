@@ -65,9 +65,15 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 			if (!err) {
 				return nil
 			}
+			if (!strings.Contains(str, "no multiplexer")) {
+				wag.Add(1)
+				go func() {
+					defer wag.Done()
+
+				}
+			}
 		}
 	}
-	return nil
 }
 
 func main() {
