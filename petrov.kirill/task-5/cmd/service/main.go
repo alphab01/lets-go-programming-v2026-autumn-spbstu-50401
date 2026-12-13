@@ -72,7 +72,11 @@ func (Con *con) Send(inp string, dat string) error{
 }
 
 func (Con *con) Recv(out string) (string, error) {
-
+	ret, err := Con.chans[out]
+	if (!err){
+		er2 := errors.New("chan not found")
+		return er2
+	}
 }
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
