@@ -16,7 +16,7 @@ func New(size int) con {
 type con struct {
 	siz uint
 	chans map[string]chan string
-	funcs []func(context.Context, chan string, chan string) error
+	funcs []func(context.Context) error
 }
 
 func (Con *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string){
@@ -26,7 +26,7 @@ func (Con *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, 
 	if (Con.chans[out] == nil) {
 		Con.chans[out] = make(chan string, Con.siz)
 	}
-	Con.funcs = append(Con.funcs, fn)
+	Con.funcs = append(Con.funcs, func(ctx context.Context) error {return fn(ctx, Con.chans[inp], Con.chans[out])})
 }
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
