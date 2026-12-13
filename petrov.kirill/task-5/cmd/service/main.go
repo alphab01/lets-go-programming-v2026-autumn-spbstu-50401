@@ -71,7 +71,19 @@ func (Con *con) Run(ctx context.Context) error{
 				stf <- err
 				can()
 			}
-		}
+		}(fn)
+	}
+	<- ct2.Done()
+	can()
+	wag.Wait()
+	for _, cha := range Con.chans {
+		close(cha)
+	}
+	select{
+		case err := <- stf:
+			return err
+		default:
+			return nil
 	}
 }
 
