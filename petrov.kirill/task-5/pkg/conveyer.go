@@ -1,6 +1,10 @@
 package pkg
 
-import "context"
+import (
+	"context"
+	"errors"
+	"sync"
+)
 
 func New(size int) con {
 	var Con con = con{siz: uint(size), chans: make(map[string]chan string), funcs: nil}
@@ -49,5 +53,61 @@ func (Con *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan stri
 		ins = append(ins, Con.chans[m])
 	}
 	Con.funcs = append(Con.funcs, func(ctx context.Context) error {return fn(ctx, ins, Con.chans[out])})
+}
+
+func (Con *con) Run(ctx context.Context) error{
+	ct2, can := context.WithCancel(ctx)
+	defer can()
+	stf := make(chan error, 1)
+	var wag sync.WaitGroup
+	for _, fn := range Con.funcs {
+		wag.Add(1)
+		go func(fn func(context.Context) error){
+			defer wag.Done()
+			err := fn(ct2)
+			if (err != nil){
+				select {
+				case stf <- err:
+				default:
+				}
+				can()
+			}
+		}(fn)
+	}
+	<- ct2.Done()
+	can()
+	wag.Wait()
+	for _, cha := range Con.chans {
+		close(cha)
+	}
+	select{
+		case err := <- stf:
+			return err
+		default:
+			return nil
+	}
+}
+
+func (Con *con) Send(inp string, dat string) error{
+	ret, err := Con.chans[inp]
+	if (!err) {
+		er2 := errors.New("chan not found")
+		return er2
+	}
+	ret <- dat
+	return nil
+}
+
+func (Con *con) Recv(out string) (string, error) {
+	ret, err := Con.chans[out]
+	if (!err){
+		er2 := errors.New("chan not found")
+		return "", er2
+	}
+	str, er2 := <- ret
+	if (!er2) {
+		return "undefined", nil
+	}
+	return str, nil
 }
 
