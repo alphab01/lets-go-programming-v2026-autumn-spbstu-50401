@@ -1,3 +1,12 @@
+package handlers
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"sync"
+)
+
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
 		select {
