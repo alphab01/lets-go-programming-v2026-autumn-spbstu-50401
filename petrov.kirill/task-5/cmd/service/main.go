@@ -57,6 +57,10 @@ func (Con *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan stri
 	Con.funcs = append(Con.funcs, func(ctx context.Context) error {return fn(ctx, ins, Con.chans[out])})
 }
 
+func (Con *con) Run(ctx context.Context) error{
+	return nil
+}
+
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
 		select {
