@@ -40,7 +40,10 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 			if (!err) {
 				return nil
 			}
-			out[ite] <- str
+			select {
+			case out[ite] <- str:
+			case ctx.Done():
+				return nil
 			ite++
 			if (ite == len(out)) {
 				ite = 0
