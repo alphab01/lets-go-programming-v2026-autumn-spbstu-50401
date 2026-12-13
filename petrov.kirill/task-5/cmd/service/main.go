@@ -62,7 +62,13 @@ func (Con *con) Run(ctx context.Context) error{
 }
 
 func (Con *con) Send(inp string, dat string) error{
-
+	ret, err := Con.chans[inp]
+	if (!err) {
+		er2 := errors.New("chan not found")
+		return er2
+	}
+	ret <- dat
+	return nil
 }
 
 func (Con *con) Recv(out string) (string, error) {
