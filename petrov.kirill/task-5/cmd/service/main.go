@@ -13,14 +13,11 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 		if (err != true) {
 			break
 		}
-		if (len(str) >= 10) {
-			if (str[:10] != "decorated:" && strings.Contains(str, "no decorator")) {
-				str = "decorated: " + str
-			} else {
-				er2 := errors.New("can’t be decorated")
-				return er2
-			}
-		} else {
+		if (strings.Contains(str, "no decorator")) {
+			er2 := errors.New("can’t be decorated")
+			return er2
+		}
+		if (len(str) >= 10 && str[:10] != "decorated:") {
 			str = "decorated: " + str
 		}
 		out <- str
