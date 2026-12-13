@@ -62,6 +62,7 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 	for {
 		wag.Add(1)
 		go func(){
+			defer wag.Done()
 			str, err := <- inp[ite]
 			if (!err) {
 				return
@@ -69,10 +70,13 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 			if (!strings.Contains(str, "no multiplexer")) {
 				out <- str
 			}
-			wag.Done()
 		}()
-		wag.Wait()
+		ite++
+		if (ite == len(inp)) {
+			break
+		}
 	}
+	wag.Wait()
 }
 
 func main() {
