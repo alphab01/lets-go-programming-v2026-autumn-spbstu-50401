@@ -43,6 +43,10 @@ func (Con *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, 
 	Con.funcs = append(Con.funcs, func(ctx context.Context) error {return fn(ctx, Con.chans[inp], ous)})
 }
 
+func (Con *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string, out chan string) error, inp []string, out string){
+	
+}
+
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
 		select {
