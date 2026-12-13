@@ -13,7 +13,7 @@ func New(size int) con {
 		size = 0
 	}
 	c := con{
-		siz: uint(size),
+		siz:   uint(size),
 		chans: make(map[string]chan string),
 		funcs: nil,
 	}
