@@ -43,11 +43,11 @@ func (c *con) RegisterDecorator(
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
-	ссс := func(ctx context.Context) error {
+	ccc := func(ctx context.Context) error {
 		return fnn(ctx, c.chans[inp], c.chans[out])
 	}
 
-	c.funcs = append(c.funcs, ссс)
+	c.funcs = append(c.funcs, ccc)
 }
 
 func (c *con) RegisterSeparator(
@@ -58,6 +58,7 @@ func (c *con) RegisterSeparator(
 	if c.chans[inp] == nil {
 		c.chans[inp] = make(chan string, c.siz)
 	}
+
 	ous := make([]chan string, len(out))
 
 	for i, m := range out {
@@ -68,11 +69,11 @@ func (c *con) RegisterSeparator(
 		ous[i] = c.chans[m]
 	}
 
-	ссс := func(ctx context.Context) error {
+	ccc := func(ctx context.Context) error {
 		return fnn(ctx, c.chans[inp], ous)
 	}
 
-	c.funcs = append(c.funcs, ссс)
+	c.funcs = append(c.funcs, ccc)
 }
 
 func (c *con) RegisterMultiplexer(
@@ -83,6 +84,7 @@ func (c *con) RegisterMultiplexer(
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
+
 	ins := make([]chan string, len(inp))
 
 	for i, m := range inp {
@@ -93,11 +95,11 @@ func (c *con) RegisterMultiplexer(
 		ins[i] = c.chans[m]
 	}
 
-	ссс := func(ctx context.Context) error {
+	ccc := func(ctx context.Context) error {
 		return fnn(ctx, ins, c.chans[out])
 	}
 
-	c.funcs = append(c.funcs, ссс)
+	c.funcs = append(c.funcs, ccc)
 }
 
 func (c *con) Run(ctx context.Context) error {
@@ -161,6 +163,7 @@ func (c *con) Recv(out string) (string, error) {
 	if !err {
 		return "", ERR{}
 	}
+
 	str, er2 := <-ret
 
 	if !er2 {
