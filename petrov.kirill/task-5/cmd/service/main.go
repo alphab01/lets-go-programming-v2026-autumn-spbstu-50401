@@ -70,10 +70,14 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 							break
 						}
 						if (!strings.Contains(str, "no multiplexer")) {
-							out <- str
+							select {
+								case out<-str:
+								case <- ctx.Done():
+									break
+							}
 						}
 					case <- ctx.Done():
-						break
+						return
 				}
 			}
 		}(ite)
@@ -83,6 +87,7 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 		}
 	}
 	wag.Wait()
+	return nil
 }
 
 func main() {
