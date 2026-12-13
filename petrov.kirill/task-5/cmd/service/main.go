@@ -44,7 +44,9 @@ func (Con *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, 
 }
 
 func (Con *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string, out chan string) error, inp []string, out string){
-	
+	if (Con.chans[out] == nil){
+		Con.chans[out] = make(chan string, Con.siz)
+	}
 }
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
