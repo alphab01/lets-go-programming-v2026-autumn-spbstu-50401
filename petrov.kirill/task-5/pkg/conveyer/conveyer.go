@@ -15,12 +15,13 @@ func New(size int) con {
 	if size < 0 {
 		size = 0
 	}
-	c := con{
+	pip := con{
 		siz:   size,
 		chans: make(map[string]chan string),
+		funcs: nil,
 	}
 
-	return c
+	return pip
 }
 
 type con struct {
@@ -30,7 +31,7 @@ type con struct {
 }
 
 func (c *con) RegisterDecorator(
-	fn func(ctx context.Context, inp chan string, out chan string) error,
+	fnn func(ctx context.Context, inp chan string, out chan string) error,
 	inp string,
 	out string,
 ) {
@@ -40,10 +41,11 @@ func (c *con) RegisterDecorator(
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
-	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, c.chans[inp], c.chans[out]) })
+	c.funcs = append(c.funcs, func(ctx context.Context) error { return fnn(ctx, c.chans[inp], c.chans[out]) })
 }
 
-func (c *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, out []chan string) error,
+func (c *con) RegisterSeparator(
+	fnn func(ctx context.Context, inp chan string, out []chan string) error,
 	inp string,
 	out []string,
 ) {
@@ -57,10 +59,11 @@ func (c *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, ou
 		}
 		ous = append(ous, c.chans[m])
 	}
-	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, c.chans[inp], ous) })
+	c.funcs = append(c.funcs, func(ctx context.Context) error { return fnn(ctx, c.chans[inp], ous) })
 }
 
-func (c *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string, out chan string) error,
+func (c *con) RegisterMultiplexer(
+	fnn func(ctx context.Context, inp []chan string, out chan string) error,
 	inp []string,
 	out string,
 ) {
@@ -74,37 +77,50 @@ func (c *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string
 		}
 		ins = append(ins, c.chans[m])
 	}
-	c.funcs = append(c.funcs, func(ctx context.Context) error { return fn(ctx, ins, c.chans[out]) })
+	c.funcs = append(c.funcs, func(ctx context.Context) error { return fnn(ctx, ins, c.chans[out]) })
 }
 
 func (c *con) Run(ctx context.Context) error {
 	ct2, can := context.WithCancel(ctx)
 	defer can()
+
 	stf := make(chan error, 1)
+
 	var wag sync.WaitGroup
-	for _, fnn := range c.funcs {
-		wag.Add(1)
-		go func(fn func(context.Context) error) {
-			defer wag.Done()
-			err := fn(ct2)
-			if err != nil {
-				select {
-				case stf <- err:
-				default:
-				}
-				can()
+
+	runStage := func(stage func(context.Context) error) {
+		defer wag.Done()
+
+		err := stage(ct2)
+		if err != nil {
+			select {
+			case stf <- err:
+			default:
 			}
-		}(fnn)
+
+			can()
+		}
 	}
+
+	for _, stage := range c.funcs {
+		wag.Add(1)
+
+		go runStage(stage)
+	}
+
 	<-ct2.Done()
+
 	can()
 	wag.Wait()
+
 	for _, cha := range c.chans {
 		close(cha)
 	}
+
 	select {
 	case err := <-stf:
 		return err
+
 	default:
 		return nil
 	}
@@ -116,6 +132,7 @@ func (c *con) Send(inp string, dat string) error {
 		return ERR{}
 	}
 	ret <- dat
+
 	return nil
 }
 
@@ -128,5 +145,6 @@ func (c *con) Recv(out string) (string, error) {
 	if !er2 {
 		return "undefined", nil
 	}
+
 	return str, nil
 }
