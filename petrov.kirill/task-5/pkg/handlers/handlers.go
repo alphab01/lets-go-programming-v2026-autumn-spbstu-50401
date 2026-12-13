@@ -40,6 +40,7 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 
 func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) error {
 	ite := 0
+
 	for {
 		select {
 		case str, err := <-inp:

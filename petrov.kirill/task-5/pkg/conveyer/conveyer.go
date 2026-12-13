@@ -15,6 +15,7 @@ func New(size int) con {
 	if size < 0 {
 		size = 0
 	}
+
 	pip := con{
 		siz:   size,
 		chans: make(map[string]chan string),
@@ -38,10 +39,15 @@ func (c *con) RegisterDecorator(
 	if c.chans[inp] == nil {
 		c.chans[inp] = make(chan string, c.siz)
 	}
+
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
-	c.funcs = append(c.funcs, func(ctx context.Context) error { return fnn(ctx, c.chans[inp], c.chans[out]) })
+	ссс := func(ctx context.Context) error {
+		return fnn(ctx, c.chans[inp], c.chans[out])
+	}
+
+	c.funcs = append(c.funcs, ссс)
 }
 
 func (c *con) RegisterSeparator(
@@ -52,14 +58,21 @@ func (c *con) RegisterSeparator(
 	if c.chans[inp] == nil {
 		c.chans[inp] = make(chan string, c.siz)
 	}
-	ous := make([]chan string, 0, len(out))
-	for _, m := range out {
+	ous := make([]chan string, len(out))
+
+	for i, m := range out {
 		if c.chans[m] == nil {
 			c.chans[m] = make(chan string, c.siz)
 		}
-		ous = append(ous, c.chans[m])
+
+		ous[i] = c.chans[m]
 	}
-	c.funcs = append(c.funcs, func(ctx context.Context) error { return fnn(ctx, c.chans[inp], ous) })
+
+	ссс := func(ctx context.Context) error {
+		return fnn(ctx, c.chans[inp], ous)
+	}
+
+	c.funcs = append(c.funcs, ссс)
 }
 
 func (c *con) RegisterMultiplexer(
@@ -70,14 +83,21 @@ func (c *con) RegisterMultiplexer(
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
-	ins := make([]chan string, 0, len(inp))
-	for _, m := range inp {
+	ins := make([]chan string, len(inp))
+
+	for i, m := range inp {
 		if c.chans[m] == nil {
 			c.chans[m] = make(chan string, c.siz)
 		}
-		ins = append(ins, c.chans[m])
+
+		ins[i] = c.chans[m]
 	}
-	c.funcs = append(c.funcs, func(ctx context.Context) error { return fnn(ctx, ins, c.chans[out]) })
+
+	ссс := func(ctx context.Context) error {
+		return fnn(ctx, ins, c.chans[out])
+	}
+
+	c.funcs = append(c.funcs, ссс)
 }
 
 func (c *con) Run(ctx context.Context) error {
@@ -142,6 +162,7 @@ func (c *con) Recv(out string) (string, error) {
 		return "", ERR{}
 	}
 	str, er2 := <-ret
+
 	if !er2 {
 		return "undefined", nil
 	}
