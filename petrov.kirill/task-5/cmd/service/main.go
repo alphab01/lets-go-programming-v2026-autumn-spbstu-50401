@@ -9,7 +9,7 @@ import (
 )
 
 func New(size int) con {
-	var Con con = con{siz: uint(size)}
+	var Con con = con{siz: uint(size), chans: make(map[string]chan string)}
 	return Con
 }
 
