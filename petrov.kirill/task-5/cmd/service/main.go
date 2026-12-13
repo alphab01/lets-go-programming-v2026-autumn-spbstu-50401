@@ -58,8 +58,14 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 
 func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) error {
 	var wag sync.WaitGroup
+	var ite int = 0
 	for {
-		
+		select {
+		case str, err := <- inp[ite]:
+			if (!err) {
+				return nil
+			}
+		}
 	}
 	return nil
 }
