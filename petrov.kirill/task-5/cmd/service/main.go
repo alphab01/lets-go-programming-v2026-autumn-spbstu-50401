@@ -63,7 +63,15 @@ func (Con *con) Run(ctx context.Context) error{
 	stf := make(chan error, 1)
 	var wag sync.WaitGroup
 	for _, fn := range Con.funcs {
-
+		wag.Add(1)
+		go func(fn func(context.Context) error){
+			defer wag.Done()
+			err := fn(ct2)
+			if (err != nil){
+				stf <- err
+				can()
+			}
+		}
 	}
 }
 
