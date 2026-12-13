@@ -58,7 +58,13 @@ func (Con *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan stri
 }
 
 func (Con *con) Run(ctx context.Context) error{
-	return nil
+	ct2, can := context.WithCancel(ctx)
+	defer can()
+	stf := make(chan error, 1)
+	var wag sync.WaitGroup
+	for _, fn := range Con.funcs {
+
+	}
 }
 
 func (Con *con) Send(inp string, dat string) error{
