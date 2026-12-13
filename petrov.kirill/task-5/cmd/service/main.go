@@ -61,6 +61,14 @@ func (Con *con) Run(ctx context.Context) error{
 	return nil
 }
 
+func (Con *con) Send(inp string, dat string) error{
+
+}
+
+func (Con *con) Recv(out string) (string, error) {
+
+}
+
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
 		select {
