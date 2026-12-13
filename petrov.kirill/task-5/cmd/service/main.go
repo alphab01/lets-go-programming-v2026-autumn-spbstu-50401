@@ -80,6 +80,7 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 				return nil
 		}
 	}
+	wag.Wait()
 }
 
 func main() {
