@@ -18,9 +18,13 @@ type con struct {
 	chans map[string]chan string
 }
 
-func (Con *con) RegisterDecorator(
-	fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string)
-{}
+func (Con *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string){
+	for i, m := range Con.chans {
+		if (m == nil) {
+			Con.chans[i] = con{siz: Con.siz, chans: make(map[string]chan string)}
+		}
+	}
+}
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
