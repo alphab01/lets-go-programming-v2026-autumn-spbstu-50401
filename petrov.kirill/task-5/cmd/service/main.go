@@ -47,6 +47,14 @@ func (Con *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan stri
 	if (Con.chans[out] == nil){
 		Con.chans[out] = make(chan string, Con.siz)
 	}
+	var ins []chan string
+	for _, m := range inp {
+		if (Con.chans[m] == nil) {
+			Con.chans[m] = make(chan string, Con.siz)
+		}
+		ins = append(ins, Con.chans[m])
+	}
+	Con.funcs = append(Con.funcs, func(ctx context.Context) error {return fn(ctx, ins, Con.chans[out])})
 }
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
