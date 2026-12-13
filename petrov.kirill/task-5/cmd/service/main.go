@@ -8,6 +8,11 @@ import (
 	"sync"
 )
 
+func New(size int) con {
+	var Con con = con{siz: uint(size)}
+	return Con
+}
+
 type con struct {
 	siz uint
 	chans map[string]chan string
