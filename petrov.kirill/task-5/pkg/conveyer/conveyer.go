@@ -41,7 +41,7 @@ func (c *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, ou
 	if c.chans[inp] == nil {
 		c.chans[inp] = make(chan string, c.siz)
 	}
-	var ous []chan string
+	ous := make([]chan string, 0, len(out))
 	for _, m := range out {
 		if c.chans[m] == nil {
 			c.chans[m] = make(chan string, c.siz)
@@ -55,7 +55,7 @@ func (c *con) RegisterMultiplexer(fn func(ctx context.Context, inp []chan string
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
-	var ins []chan string
+	ins := make([]chan string, 0, len(inp))
 	for _, m := range inp {
 		if c.chans[m] == nil {
 			c.chans[m] = make(chan string, c.siz)
@@ -70,7 +70,7 @@ func (c *con) Run(ctx context.Context) error {
 	defer can()
 	stf := make(chan error, 1)
 	var wag sync.WaitGroup
-	for _, fn := range c.funcs {
+	for _, fnn := range c.funcs {
 		wag.Add(1)
 		go func(fn func(context.Context) error) {
 			defer wag.Done()
@@ -82,7 +82,7 @@ func (c *con) Run(ctx context.Context) error {
 				}
 				can()
 			}
-		}(fn)
+		}(fnn)
 	}
 	<-ct2.Done()
 	can()

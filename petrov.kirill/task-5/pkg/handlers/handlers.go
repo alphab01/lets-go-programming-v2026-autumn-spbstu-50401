@@ -7,6 +7,8 @@ import (
 	"sync"
 )
 
+var ERR = errors.New("can't be decorated")
+
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
 		select {
@@ -17,8 +19,7 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 				return nil
 			}
 			if strings.Contains(str, "no decorator") {
-				er2 := errors.New("can't be decorated")
-				return er2
+				return ERR
 			}
 			if (len(str) >= 10 && str[:10] != "decorated:") || len(str) < 10 {
 				str = "decorated: " + str
