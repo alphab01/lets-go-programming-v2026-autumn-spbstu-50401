@@ -9,6 +9,8 @@ import (
 )
 
 type con struct {
+	siz uint
+	chans map[string]chan string
 }
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
