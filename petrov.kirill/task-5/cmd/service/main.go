@@ -9,13 +9,14 @@ import (
 )
 
 func New(size int) con {
-	var Con con = con{siz: uint(size), chans: make(map[string]chan string)}
+	var Con con = con{siz: uint(size), chans: make(map[string]chan string), funcs: nil}
 	return Con
 }
 
 type con struct {
 	siz uint
 	chans map[string]chan string
+	funcs []func(context.Context, chan string, chan string) error
 }
 
 func (Con *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, out chan string) error, inp string, out string){
@@ -25,6 +26,7 @@ func (Con *con) RegisterDecorator(fn func(ctx context.Context, inp chan string, 
 	if (Con.chans[out] == nil) {
 		Con.chans[out] = make(chan string, Con.siz)
 	}
+	Con.funcs = append(Con.funcs, fn)
 }
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
