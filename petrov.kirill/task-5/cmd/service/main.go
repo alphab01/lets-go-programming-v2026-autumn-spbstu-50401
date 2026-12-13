@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
@@ -56,6 +57,10 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 }
 
 func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) error {
+	var wag sync.WaitGroup
+	for {
+		
+	}
 	return nil
 }
 
