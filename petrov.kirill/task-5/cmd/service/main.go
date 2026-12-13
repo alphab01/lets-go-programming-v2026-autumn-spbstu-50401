@@ -34,6 +34,11 @@ func (Con *con) RegisterSeparator(fn func(ctx context.Context, inp chan string, 
 		Con.chans[inp] = make(chan string, Con.siz)
 	}
 	var ous []chan string
+	for _, m := rang ous {
+		if (Con.chans[m] == nil) {
+			Con.chans[m] = make(chan string)
+		}
+	}
 }
 
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
