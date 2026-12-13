@@ -2,10 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 )
 
-func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) {
+func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
 		str, err := <- inp
 		if (err != true) {
@@ -18,11 +19,13 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 			} else if (str[:10] == "decorated:") {
 				out <- str
 			} else if (str[:10] != "decorated:" && len(str) > 11) {
-				fmt.Println("err")
+				er2 := errors.New("can’t be decorated")
+				return er2
 			}
 		}
 		out <- str
 	}
+	return nil
 }
 
 func main() {
