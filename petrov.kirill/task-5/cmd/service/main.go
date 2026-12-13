@@ -68,7 +68,10 @@ func (Con *con) Run(ctx context.Context) error{
 			defer wag.Done()
 			err := fn(ct2)
 			if (err != nil){
-				stf <- err
+				select {
+				case stf <- err:
+				default:
+				}
 				can()
 			}
 		}(fn)
