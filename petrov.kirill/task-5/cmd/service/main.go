@@ -35,17 +35,20 @@ func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) 
 func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) error {
 	var ite int = 0
 	for {
-		str, err := <- inp
-		if (!err) {
+		select {
+		case str, err := <- inp:
+			if (!err) {
+				return nil
+			}
+			out[ite] <- str
+			ite++
+			if (ite == len(out)) {
+				ite = 0
+			}
+		case <- ctx.Done():
 			return nil
 		}
-		out[ite] <- str
-		ite++
-		if (ite == len(out) - 1) {
-			ite = 0
-		}
 	}
-	return nil
 }
 
 func main() {
