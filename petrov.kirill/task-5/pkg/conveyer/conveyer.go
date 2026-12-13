@@ -43,6 +43,7 @@ func (c *con) RegisterDecorator(
 	if c.chans[out] == nil {
 		c.chans[out] = make(chan string, c.siz)
 	}
+
 	ccc := func(ctx context.Context) error {
 		return fnn(ctx, c.chans[inp], c.chans[out])
 	}

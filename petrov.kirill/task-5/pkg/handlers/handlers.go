@@ -52,6 +52,7 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 			case <-ctx.Done():
 				return nil
 			}
+
 			ite++
 
 			if ite == len(out) {
@@ -65,6 +66,7 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 
 func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) error {
 	var wag sync.WaitGroup
+
 	ite := 0
 
 	worker := func(ite2 int) {
