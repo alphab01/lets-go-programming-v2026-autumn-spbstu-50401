@@ -10,24 +10,24 @@ import (
 func PrefixDecoratorFunc(ctx context.Context, inp chan string, out chan string) error {
 	for {
 		select {
-			case <- ctx.Done():
+		case <-ctx.Done():
+			return nil
+		case str, err := <-inp:
+			if !err {
 				return nil
-			case str, err := <- inp:
-				if (!err) {
-					return nil
-				}
-				if (strings.Contains(str, "no decorator")) {
-					er2 := errors.New("can’t be decorated")
-					return er2
-				}
-				if ((len(str) >= 10 && str[:10] != "decorated:") || len(str) < 10) {
-					str = "decorated: " + str
-				}
-				select {
-					case out <- str:
-					case <- ctx.Done():
-						return nil
-				}
+			}
+			if strings.Contains(str, "no decorator") {
+				er2 := errors.New("can’t be decorated")
+				return er2
+			}
+			if (len(str) >= 10 && str[:10] != "decorated:") || len(str) < 10 {
+				str = "decorated: " + str
+			}
+			select {
+			case out <- str:
+			case <-ctx.Done():
+				return nil
+			}
 		}
 	}
 }
@@ -36,20 +36,20 @@ func SeparatorFunc(ctx context.Context, inp chan string, out []chan string) erro
 	var ite int = 0
 	for {
 		select {
-		case str, err := <- inp:
-			if (!err) {
+		case str, err := <-inp:
+			if !err {
 				return nil
 			}
 			select {
 			case out[ite] <- str:
-			case <- ctx.Done():
+			case <-ctx.Done():
 				return nil
 			}
 			ite++
-			if (ite == len(out)) {
+			if ite == len(out) {
 				ite = 0
 			}
-		case <- ctx.Done():
+		case <-ctx.Done():
 			return nil
 		}
 	}
@@ -60,28 +60,28 @@ func MultiplexerFunc(ctx context.Context, inp []chan string, out chan string) er
 	var ite int = 0
 	for {
 		wag.Add(1)
-		go func(ite2 int){
+		go func(ite2 int) {
 			defer wag.Done()
 			for {
 				select {
-					case str, err := <- inp[ite2]:
-						if (!err) {
+				case str, err := <-inp[ite2]:
+					if !err {
+						return
+					}
+					if !strings.Contains(str, "no multiplexer") {
+						select {
+						case out <- str:
+						case <-ctx.Done():
 							return
 						}
-						if (!strings.Contains(str, "no multiplexer")) {
-							select {
-								case out<-str:
-								case <- ctx.Done():
-									return
-							}
-						}
-					case <- ctx.Done():
-						return
+					}
+				case <-ctx.Done():
+					return
 				}
 			}
 		}(ite)
 		ite++
-		if (ite == len(inp)) {
+		if ite == len(inp) {
 			break
 		}
 	}
