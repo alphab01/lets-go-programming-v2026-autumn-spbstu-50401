@@ -18,6 +18,13 @@ type tst struct {
 func TestGN(t *testing.T) {
 	var lst_tst []tst
 	lst_tst = append(lst_tst, tst{
+		nam: "empty",
+		ifc: []*wifi.Interface{},
+		moc: nil,
+		exp: []string{},
+		want: false,
+	})
+	lst_tst = append(lst_tst, tst{
 		nam: "good",
 		ifc: []*wifi.Interface{
 			{Name: "wlan0"},
@@ -26,6 +33,13 @@ func TestGN(t *testing.T) {
 		moc: nil,
 		exp: []string{"wlan0", "wlan1"},
 		want: false,
+	})
+	lst_tst = append(lst_tst, tst{
+		nam: "error",
+		ifc: nil,
+		moc: nil,
+		exp: nil,
+		want: true,
 	})
 	for _, i := range lst_tst {
 		t.Run(i.nam, func (t *testing.T)  {
