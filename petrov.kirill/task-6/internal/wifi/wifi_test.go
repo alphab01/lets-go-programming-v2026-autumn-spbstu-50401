@@ -46,7 +46,7 @@ func TestGA(t *testing.T) {
 		exp: []net.HardwareAddr{},
 	})
 	lst_tst1 = append(lst_tst1, tst1{
-		nam: "first",
+		nam: "third",
 		ifc: nil,
 		moc: errors.New("err"),
 		exp: nil,
