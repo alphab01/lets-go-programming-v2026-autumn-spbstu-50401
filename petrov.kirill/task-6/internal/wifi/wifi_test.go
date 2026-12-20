@@ -2,6 +2,7 @@ package wifi
 
 import (
 	"errors"
+	"net"
 	"testing"
 
 	"github.com/mdlayher/wifi"
@@ -14,6 +15,16 @@ type tst struct {
 	moc error
 	exp []string
 	want bool
+}
+
+type tst1 struct {
+	ifc []*wifi.Interface
+	moc error
+	exp []net.HardwareAddr
+}
+
+func TestGA(t *testing.T) {
+
 }
 
 func TestGN(t *testing.T) {
