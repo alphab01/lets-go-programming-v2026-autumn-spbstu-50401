@@ -3,7 +3,6 @@ package wifi
 import (
 	"testing"
 
-	"github.com/go-jose/go-jose/v4/testutils/require"
 	"github.com/mdlayher/wifi"
 	"github.com/stretchr/testify/require"
 )
