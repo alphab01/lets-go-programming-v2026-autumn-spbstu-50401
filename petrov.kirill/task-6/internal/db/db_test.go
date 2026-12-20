@@ -14,4 +14,8 @@ func TestGN(t *testing.T) {
 	ser := New(dab)
 	row := sqlmock.NewRows([]string{"name"}).AddRow("R1").AddRow("R2").AddRow("R3")
 	moc.ExpectQuery("SELECT name FROM users").WillReturnRows(row)
+	res, err := ser.GetNames()
+	require.NoError(t, err)
+	require.Equal(t, []string{"R1", "R2", "R3"}, res)
+	require.NoError(t, moc.ExpectationsWereMet())
 }
