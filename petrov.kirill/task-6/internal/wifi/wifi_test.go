@@ -28,11 +28,16 @@ func TestGA(t *testing.T) {
 	lst_tst1 = append(lst_tst1, tst1{
 		nam: "first",
 		ifc: []*wifi.Interface{
-			{Name: "wlan0"},
-			{Name: "wlan1"},
+			{HardwareAddr: net.HardwareAddr{0, 0, 0, 0, 0, 0}},
+			{HardwareAddr: net.HardwareAddr{1, 2, 3, 3, 2, 1}},
+			{HardwareAddr: net.HardwareAddr{1, 1, 1, 1, 1, 1}},
 		},
 		moc: nil,
-		exp: 
+		exp: []net.HardwareAddr{
+			{0, 0, 0, 0, 0, 0},
+			{1, 2, 3, 3, 2, 1},
+			{1, 1, 1, 1, 1, 1},			
+		},
 	})
 }
 
