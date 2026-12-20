@@ -1,6 +1,7 @@
 package wifi
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/mdlayher/wifi"
@@ -37,7 +38,7 @@ func TestGN(t *testing.T) {
 	lst_tst = append(lst_tst, tst{
 		nam: "error",
 		ifc: nil,
-		moc: nil,
+		moc: errors.New("err"),
 		exp: nil,
 		want: true,
 	})
