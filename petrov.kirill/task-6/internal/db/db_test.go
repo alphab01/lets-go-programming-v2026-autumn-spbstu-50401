@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
@@ -22,6 +23,12 @@ func TestGN(t *testing.T) {
 		moc: nil,
 		exp: []string{"R1", "R2", "R3"},
 	})
+	tst_lst = append(tst_lst, tst{
+		nam: "second",
+		rows: nil,
+		moc: errors.New("err"),
+		exp: nil,
+	})
 	for _, i := range tst_lst {
 		t.Run(i.nam, func (t *testing.T)  {
 			dab, moc, err := sqlmock.New()
@@ -40,7 +47,7 @@ func TestGN(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 			}
-			require.Equal(t, []string{"R1", "R2", "R3"}, res)
+			require.Equal(t, i.exp, res)
 			require.NoError(t, moc.ExpectationsWereMet())
 		})
 	}
