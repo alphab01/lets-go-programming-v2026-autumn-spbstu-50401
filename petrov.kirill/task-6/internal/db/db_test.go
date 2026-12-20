@@ -25,4 +25,14 @@ func TestGN(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"R1", "R2", "R3"}, res)
 	require.NoError(t, moc.ExpectationsWereMet())
+	var tst_lst []tst
+	tst_lst = append(tst_lst, tst{
+		nam: "first",
+		rows: sqlmock.NewRows([]string{"name"}).AddRow("R1").AddRow("R2").AddRow("R3"),
+		moc: nil,
+		exp: []string{"R1", "R2", "R3"},
+	})
+	for _, i := range tst_lst {
+		moc.ExpectQuery("SELECT name FROM users").WillReturnRows(row)
+	}
 }
