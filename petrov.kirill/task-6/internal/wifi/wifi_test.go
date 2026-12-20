@@ -39,6 +39,20 @@ func TestGA(t *testing.T) {
 			{1, 1, 1, 1, 1, 1},			
 		},
 	})
+	for _, i := range lst_tst1 {
+		t.Run(i.nam, func (t *testing.T)  {
+			moc := NewMockWiFiHandle(t)
+			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
+			ser := New(moc)
+			res, err := ser.GetAddresses()
+			if (i.moc != nil) {
+				require.ErrorIs(t, err, i.moc)
+			} else {
+				require.NoError(t, err)
+			}
+			require.Equal(t, i.exp, res)
+		})
+	}
 }
 
 func TestGN(t *testing.T) {
