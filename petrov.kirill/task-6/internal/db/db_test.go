@@ -82,6 +82,18 @@ func TestGUN(t *testing.T) {
 		moc: errors.New("err"),
 		exp: nil,
 	})
+	tst_lst = append(tst_lst, tst{
+		nam: "scan",
+		rows: sqlmock.NewRows([]string{"name"}).AddRow(nil),
+		moc: errors.New("err"),
+		errnee: 1,
+	})
+	tst_lst = append(tst_lst, tst{
+		nam: "row",
+		rows: sqlmock.NewRows([]string{"name"}).AddRow("R1").RowError(0, errors.New("err")),
+		moc: errors.New("err"),
+		errnee: 1,
+	})
 	for _, i := range tst_lst {
 		t.Run(i.nam, func (t *testing.T)  {
 			dab, moc, err := sqlmock.New()
@@ -97,7 +109,9 @@ func TestGUN(t *testing.T) {
 			res, err := ser.GetUniqueNames()
 			if (i.moc != nil) {
 				require.ErrorIs(t, err, i.moc)
-			} else {
+			} else if (i.errnee == 1) {
+				require.Error(t, err)
+			}else {
 				require.NoError(t, err)
 			}
 			require.Equal(t, i.exp, res)
