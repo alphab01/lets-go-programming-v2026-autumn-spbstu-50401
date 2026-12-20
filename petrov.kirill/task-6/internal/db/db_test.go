@@ -85,13 +85,13 @@ func TestGUN(t *testing.T) {
 	tst_lst = append(tst_lst, tst{
 		nam: "scan",
 		rows: sqlmock.NewRows([]string{"name"}).AddRow(nil),
-		moc: errors.New("err"),
+		moc: nil,
 		errnee: 1,
 	})
 	tst_lst = append(tst_lst, tst{
 		nam: "row",
 		rows: sqlmock.NewRows([]string{"name"}).AddRow("R1").RowError(0, errors.New("err")),
-		moc: errors.New("err"),
+		moc: nil,
 		errnee: 1,
 	})
 	for _, i := range tst_lst {
