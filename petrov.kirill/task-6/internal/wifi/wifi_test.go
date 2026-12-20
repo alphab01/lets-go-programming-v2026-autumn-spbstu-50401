@@ -39,6 +39,18 @@ func TestGA(t *testing.T) {
 			{1, 1, 1, 1, 1, 1},			
 		},
 	})
+	lst_tst1 = append(lst_tst1, tst1{
+		nam: "second",
+		ifc: []*wifi.Interface{},
+		moc: nil,
+		exp: []net.HardwareAddr{},
+	})
+	lst_tst1 = append(lst_tst1, tst1{
+		nam: "first",
+		ifc: nil,
+		moc: errors.New("err"),
+		exp: nil,
+	})
 	for _, i := range lst_tst1 {
 		t.Run(i.nam, func (t *testing.T)  {
 			moc := NewMockWiFiHandle(t)
