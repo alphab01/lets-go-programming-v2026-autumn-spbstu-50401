@@ -7,6 +7,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+type tst struct {
+	nam string
+	rows *sqlmock.Rows
+	moc error
+	exp []string
+}
+
 func TestGN(t *testing.T) {
 	dab, moc, err := sqlmock.New()
 	require.NoError(t, err)
