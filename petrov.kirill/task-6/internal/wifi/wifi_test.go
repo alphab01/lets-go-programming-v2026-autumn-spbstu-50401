@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+var errr = errors.New("err")
+
 type tst struct {
 	nam string
 	ifc []*wifi.Interface
@@ -24,8 +26,8 @@ type tst1 struct {
 }
 
 func TestGA(t *testing.T) {
-	var lst_tst1 []tst1
-	lst_tst1 = append(lst_tst1, tst1{
+	var lstTst1 []tst1
+	lstTst1 = append(lstTst1, tst1{
 		nam: "first",
 		ifc: []*wifi.Interface{
 			{HardwareAddr: net.HardwareAddr{0, 0, 0, 0, 0, 0}},
@@ -39,20 +41,21 @@ func TestGA(t *testing.T) {
 			{1, 1, 1, 1, 1, 1},			
 		},
 	})
-	lst_tst1 = append(lst_tst1, tst1{
+	lstTst1 = append(lstTst1, tst1{
 		nam: "second",
 		ifc: []*wifi.Interface{},
 		moc: nil,
 		exp: []net.HardwareAddr{},
 	})
-	lst_tst1 = append(lst_tst1, tst1{
+	lstTst1 = append(lstTst1, tst1{
 		nam: "third",
 		ifc: nil,
-		moc: errors.New("err"),
+		moc: errr,
 		exp: nil,
 	})
-	for _, i := range lst_tst1 {
-		t.Run(i.nam, func (t *testing.T)  {
+	for _, i := range lstTst1 {
+		t.Run(i.nam, func (t *testing.T) {
+			t.Parallel()
 			moc := NewMockWiFiHandle(t)
 			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
 			ser := New(moc)
@@ -87,11 +90,12 @@ func TestGN(t *testing.T) {
 	lst_tst = append(lst_tst, tst{
 		nam: "error",
 		ifc: nil,
-		moc: errors.New("err"),
+		moc: errr,
 		exp: nil,
 	})
 	for _, i := range lst_tst {
-		t.Run(i.nam, func (t *testing.T)  {
+		t.Run(i.nam, func (t *testing.T) {
+			t.Parallel()
 			moc := NewMockWiFiHandle(t)
 			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
 			ser := New(moc)
