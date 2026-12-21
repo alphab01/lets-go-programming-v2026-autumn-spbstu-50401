@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/stretchr/testify/require"
 	"github.com/alphabo1/task-6/internal/db"
+	"github.com/stretchr/testify/require"
 )
 
 var errr = errors.New("err")
@@ -53,7 +53,7 @@ func TestGN(t *testing.T) {
 			dab, moc, err := sqlmock.New()
 			require.NoError(t, err)
 			defer dab.Close()
-			ser := New(dab)
+			ser := db.New(dab)
 			ret := moc.ExpectQuery("SELECT name FROM users")
 			if (i.moc != nil) {
 				ret.WillReturnError(i.moc)
@@ -109,7 +109,7 @@ func TestGUN(t *testing.T) {
 			dab, moc, err := sqlmock.New()
 			require.NoError(t, err)
 			defer dab.Close()
-			ser := New(dab)
+			ser := db.New(dab)
 			ret := moc.ExpectQuery("SELECT DISTINCT name FROM users")
 			if (i.moc != nil) {
 				ret.WillReturnError(i.moc)

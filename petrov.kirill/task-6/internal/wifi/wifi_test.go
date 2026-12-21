@@ -5,9 +5,9 @@ import (
 	"net"
 	"testing"
 
+	fiwi "github.com/alphabo1/task-6/internal/wifi"
 	"github.com/mdlayher/wifi"
 	"github.com/stretchr/testify/require"
-	"github.com/alphabo1/task-6/internal/wifi"
 )
 
 var errr = errors.New("err")
@@ -59,9 +59,9 @@ func TestGA(t *testing.T) {
 	for _, i := range lstTst1 {
 		t.Run(i.nam, func (t *testing.T) {
 			t.Parallel()
-			moc := NewMockWiFiHandle(t)
+			moc := fiwi.NewMockWiFiHandle(t)
 			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
-			ser := New(moc)
+			ser := fiwi.New(moc)
 			res, err := ser.GetAddresses()
 			if (i.moc != nil) {
 				require.ErrorIs(t, err, i.moc)
@@ -101,9 +101,9 @@ func TestGN(t *testing.T) {
 	for _, i := range lstTst {
 		t.Run(i.nam, func (t *testing.T) {
 			t.Parallel()
-			moc := NewMockWiFiHandle(t)
+			moc := fiwi.NewMockWiFiHandle(t)
 			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
-			ser := New(moc)
+			ser := fiwi.New(moc)
 			res, err := ser.GetNames()
 			if (i.moc != nil) {
 				require.ErrorIs(t, err, i.moc)
