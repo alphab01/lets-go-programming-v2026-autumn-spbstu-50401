@@ -1,4 +1,4 @@
-package db
+package db_test
 
 import (
 	"errors"
@@ -60,12 +60,13 @@ func TestGN(t *testing.T) {
 				ret.WillReturnRows(i.rows)
 			}
 			res, err := ser.GetNames()
-			if (i.moc != nil) {
-				require.ErrorIs(t, err, i.moc)
-			} else if (i.errnee == 1) {
-				require.Error(t, err)
-			} else {
-				require.NoError(t, err)
+			switch {
+			case i.moc != nil:
+					require.ErrorIs(t, err, i.moc)
+			case i.errnee == 1:
+					require.Error(t, err)
+			default:
+					require.NoError(t, err)
 			}
 			require.Equal(t, i.exp, res)
 			require.NoError(t, moc.ExpectationsWereMet())
@@ -115,12 +116,13 @@ func TestGUN(t *testing.T) {
 				ret.WillReturnRows(i.rows)
 			}
 			res, err := ser.GetUniqueNames()
-			if (i.moc != nil) {
-				require.ErrorIs(t, err, i.moc)
-			} else if (i.errnee == 1) {
-				require.Error(t, err)
-			}else {
-				require.NoError(t, err)
+			switch {
+			case i.moc != nil:
+					require.ErrorIs(t, err, i.moc)
+			case i.errnee == 1:
+					require.Error(t, err)
+			default:
+					require.NoError(t, err)
 			}
 			require.Equal(t, i.exp, res)
 			require.NoError(t, moc.ExpectationsWereMet())
