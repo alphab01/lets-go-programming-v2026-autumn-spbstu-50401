@@ -47,20 +47,26 @@ func TestGN(t *testing.T) {
 		moc:    nil,
 		errnee: 1,
 	})
+
 	for _, i := range tstLst {
 		t.Run(i.nam, func(t *testing.T) {
 			t.Parallel()
+
 			dab, moc, err := sqlmock.New()
 			require.NoError(t, err)
+
 			defer dab.Close()
 			ser := db.New(dab)
 			ret := moc.ExpectQuery("SELECT name FROM users")
+
 			if i.moc != nil {
 				ret.WillReturnError(i.moc)
 			} else {
 				ret.WillReturnRows(i.rows)
 			}
+
 			res, err := ser.GetNames()
+
 			switch {
 			case i.moc != nil:
 				require.ErrorIs(t, err, i.moc)
@@ -69,6 +75,7 @@ func TestGN(t *testing.T) {
 			default:
 				require.NoError(t, err)
 			}
+
 			require.Equal(t, i.exp, res)
 			require.NoError(t, moc.ExpectationsWereMet())
 		})
@@ -103,20 +110,25 @@ func TestGUN(t *testing.T) {
 		moc:    nil,
 		errnee: 1,
 	})
+
 	for _, i := range tstLst {
 		t.Run(i.nam, func(t *testing.T) {
 			t.Parallel()
 			dab, moc, err := sqlmock.New()
 			require.NoError(t, err)
+
 			defer dab.Close()
 			ser := db.New(dab)
 			ret := moc.ExpectQuery("SELECT DISTINCT name FROM users")
+
 			if i.moc != nil {
 				ret.WillReturnError(i.moc)
 			} else {
 				ret.WillReturnRows(i.rows)
 			}
+
 			res, err := ser.GetUniqueNames()
+
 			switch {
 			case i.moc != nil:
 				require.ErrorIs(t, err, i.moc)
@@ -125,6 +137,7 @@ func TestGUN(t *testing.T) {
 			default:
 				require.NoError(t, err)
 			}
+
 			require.Equal(t, i.exp, res)
 			require.NoError(t, moc.ExpectationsWereMet())
 		})
