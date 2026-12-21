@@ -56,6 +56,7 @@ func TestGA(t *testing.T) {
 		moc: errr,
 		exp: nil,
 	})
+
 	for _, i := range lstTst1 {
 		t.Run(i.nam, func(t *testing.T) {
 			t.Parallel()
@@ -108,11 +109,13 @@ func TestGN(t *testing.T) {
 			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
 			ser := fiwi.New(moc)
 			res, err := ser.GetNames()
+
 			if i.moc != nil {
 				require.ErrorIs(t, err, i.moc)
 			} else {
 				require.NoError(t, err)
 			}
+
 			require.Equal(t, i.exp, res)
 		})
 	}

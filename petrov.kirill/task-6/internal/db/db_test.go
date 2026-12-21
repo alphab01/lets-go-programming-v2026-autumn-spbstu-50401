@@ -114,6 +114,7 @@ func TestGUN(t *testing.T) {
 	for _, i := range tstLst {
 		t.Run(i.nam, func(t *testing.T) {
 			t.Parallel()
+
 			dab, moc, err := sqlmock.New()
 			require.NoError(t, err)
 
