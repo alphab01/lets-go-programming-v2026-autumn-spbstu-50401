@@ -6,6 +6,7 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/stretchr/testify/require"
+	"github.com/alphabo1/task-6/internal/db"
 )
 
 var errr = errors.New("err")

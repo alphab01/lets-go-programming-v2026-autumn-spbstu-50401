@@ -7,6 +7,7 @@ import (
 
 	"github.com/mdlayher/wifi"
 	"github.com/stretchr/testify/require"
+	"github.com/alphabo1/task-6/internal/wifi"
 )
 
 var errr = errors.New("err")
