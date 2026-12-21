@@ -41,7 +41,7 @@ func TestGA(t *testing.T) {
 		exp: []net.HardwareAddr{
 			{0, 0, 0, 0, 0, 0},
 			{1, 2, 3, 3, 2, 1},
-			{1, 1, 1, 1, 1, 1},			
+			{1, 1, 1, 1, 1, 1},
 		},
 	})
 	lstTst1 = append(lstTst1, tst1{
@@ -57,13 +57,13 @@ func TestGA(t *testing.T) {
 		exp: nil,
 	})
 	for _, i := range lstTst1 {
-		t.Run(i.nam, func (t *testing.T) {
+		t.Run(i.nam, func(t *testing.T) {
 			t.Parallel()
 			moc := fiwi.NewMockWiFiHandle(t)
 			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
 			ser := fiwi.New(moc)
 			res, err := ser.GetAddresses()
-			if (i.moc != nil) {
+			if i.moc != nil {
 				require.ErrorIs(t, err, i.moc)
 			} else {
 				require.NoError(t, err)
@@ -99,13 +99,13 @@ func TestGN(t *testing.T) {
 		exp: nil,
 	})
 	for _, i := range lstTst {
-		t.Run(i.nam, func (t *testing.T) {
+		t.Run(i.nam, func(t *testing.T) {
 			t.Parallel()
 			moc := fiwi.NewMockWiFiHandle(t)
 			moc.On("Interfaces").Return(i.ifc, i.moc).Once()
 			ser := fiwi.New(moc)
 			res, err := ser.GetNames()
-			if (i.moc != nil) {
+			if i.moc != nil {
 				require.ErrorIs(t, err, i.moc)
 			} else {
 				require.NoError(t, err)
