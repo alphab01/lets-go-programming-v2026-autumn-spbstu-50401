@@ -75,14 +75,14 @@ func TestGA(t *testing.T) {
 func TestGN(t *testing.T) {
 	t.Parallel()
 
-	var lst_tst []tst
-	lst_tst = append(lst_tst, tst{
+	var lstTst []tst
+	lstTst = append(lstTst, tst{
 		nam: "empty",
 		ifc: []*wifi.Interface{},
 		moc: nil,
 		exp: []string{},
 	})
-	lst_tst = append(lst_tst, tst{
+	lstTst = append(lstTst, tst{
 		nam: "good",
 		ifc: []*wifi.Interface{
 			{Name: "wlan0"},
@@ -91,13 +91,13 @@ func TestGN(t *testing.T) {
 		moc: nil,
 		exp: []string{"wlan0", "wlan1"},
 	})
-	lst_tst = append(lst_tst, tst{
+	lstTst = append(lstTst, tst{
 		nam: "error",
 		ifc: nil,
 		moc: errr,
 		exp: nil,
 	})
-	for _, i := range lst_tst {
+	for _, i := range lstTst {
 		t.Run(i.nam, func (t *testing.T) {
 			t.Parallel()
 			moc := NewMockWiFiHandle(t)

@@ -76,32 +76,32 @@ func TestGN(t *testing.T) {
 func TestGUN(t *testing.T) {
 	t.Parallel()
 
-	var tst_lst []tst
-	tst_lst = append(tst_lst, tst{
+	var tstLst []tst
+	tstLst = append(tstLst, tst{
 		nam: "first",
 		rows: sqlmock.NewRows([]string{"name"}).AddRow("R1").AddRow("R2").AddRow("R3"),
 		moc: nil,
 		exp: []string{"R1", "R2", "R3"},
 	})
-	tst_lst = append(tst_lst, tst{
+	tstLst = append(tstLst, tst{
 		nam: "second",
 		rows: nil,
 		moc: errr,
 		exp: nil,
 	})
-	tst_lst = append(tst_lst, tst{
+	tstLst = append(tstLst, tst{
 		nam: "scan",
 		rows: sqlmock.NewRows([]string{"name"}).AddRow(nil),
 		moc: nil,
 		errnee: 1,
 	})
-	tst_lst = append(tst_lst, tst{
+	tstLst = append(tstLst, tst{
 		nam: "row",
 		rows: sqlmock.NewRows([]string{"name"}).AddRow("R1").RowError(0, errr),
 		moc: nil,
 		errnee: 1,
 	})
-	for _, i := range tst_lst {
+	for _, i := range tstLst {
 		t.Run(i.nam, func (t *testing.T) {
 			t.Parallel()
 			dab, moc, err := sqlmock.New()
