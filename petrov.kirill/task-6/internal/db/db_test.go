@@ -19,6 +19,8 @@ type tst struct {
 }
 
 func TestGN(t *testing.T) {
+	t.Parallel()
+
 	var tstLst []tst
 	tstLst = append(tstLst, tst{
 		nam: "first",
@@ -72,6 +74,8 @@ func TestGN(t *testing.T) {
 }
 
 func TestGUN(t *testing.T) {
+	t.Parallel()
+
 	var tst_lst []tst
 	tst_lst = append(tst_lst, tst{
 		nam: "first",
